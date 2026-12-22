@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171923"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><title>DƯƠNG ANH FASHION</title>
+<style>
+:root{--bg:#f4f5f8;--ink:#202332;--muted:#72788a;--brand:#292d43;--accent:#d6a85f;--line:#e6e8ef;--card:#fff;--green:#16845b;--red:#c34c55}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:84px}
+header{background:var(--brand);color:white;padding:calc(14px + env(safe-area-inset-top)) 18px 16px;position:sticky;top:0;z-index:3}
+h1{font-size:19px;margin:0;font-weight:800;letter-spacing:.5px}header small{color:#c8cada}
+main{max-width:760px;margin:auto;padding:15px}.page{display:none}.page.active{display:block}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 3px calc(8px + env(safe-area-inset-bottom));z-index:5}
+.nav button{border:0;background:none;color:#74798b;font-size:11px;padding:5px;flex:1}.nav button b{display:block;font-size:20px;margin-bottom:2px}.nav button.active{color:#20243a;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:11px}
+.stat{font-size:22px;font-weight:800;margin-top:7px}.muted{color:var(--muted);font-size:12px}.row{display:flex;align-items:center;justify-content:space-between;gap:8px}.actions{display:flex;gap:7px;flex-wrap:wrap}
+button,.btn{border:0;border-radius:10px;background:var(--brand);color:#fff;padding:11px 13px;font-weight:650;font-size:14px;cursor:pointer}
+button.secondary{background:#eef0f5;color:#303448}button.gold{background:var(--accent);color:#201b12}button.danger{background:#fff0f0;color:var(--red)}
+input,select,textarea{width:100%;padding:12px;border:1px solid #dfe2e9;border-radius:10px;background:#fff;font:inherit;color:var(--ink);margin:5px 0 10px}
+label{font-size:12px;font-weight:700;color:#626879}
+h2{font-size:18px;margin:5px 0 13px}h3{font-size:15px;margin:0 0 8px}
+.product{display:flex;gap:11px;align-items:center}.thumb{width:55px;height:62px;border-radius:10px;background:#f0edf0;display:grid;place-items:center;font-size:24px;flex-shrink:0;overflow:hidden}.thumb img{width:100%;height:100%;object-fit:cover}
+.pname{font-weight:750}.price{font-weight:800;color:#24283d}.pill{font-size:11px;border-radius:20px;background:#f0f1f5;padding:4px 8px;color:#626879}
+hr{border:0;border-top:1px solid var(--line);margin:12px 0}.empty{text-align:center;padding:28px;color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.total{font-size:21px;font-weight:850}
+#toast{position:fixed;bottom:85px;left:50%;transform:translateX(-50%);background:#24283b;color:white;padding:10px 15px;border-radius:20px;display:none;z-index:10;white-space:nowrap}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,1fr)}}
+</style></head>
+<body>
+<header><div class="row"><div><h1>DƯƠNG ANH FASHION</h1><small>Quản lý cửa hàng thời trang</small></div><span class="pill">BẢN OFFLINE</span></div></header>
+<main>
+<section id="home" class="page active">
+<h2>Tổng quan hôm nay</h2><div class="grid">
+<div class="card"><div class="muted">Doanh thu hôm nay</div><div class="stat" id="todayRevenue">0đ</div></div>
+<div class="card"><div class="muted">Đơn hàng hôm nay</div><div class="stat" id="todayOrders">0</div></div>
+<div class="card"><div class="muted">Sản phẩm đang quản lý</div><div class="stat" id="productCount">0</div></div>
+<div class="card"><div class="muted">Tổng tồn kho</div><div class="stat" id="stockCount">0</div></div></div>
+<div class="card"><div class="row"><h3>Thao tác nhanh</h3></div><div class="actions"><button onclick="show('sell')">＋ Tạo đơn bán</button><button class="secondary" onclick="openProduct()">＋ Thêm sản phẩm</button></div></div>
+<div class="card"><h3>Đơn hàng gần đây</h3><div id="recentOrders"></div></div>
+<div class="card"><h3>Ghi chú sử dụng</h3><div class="muted">Dữ liệu hiện lưu trên trình duyệt của iPhone này. Hãy xuất bản sao lưu định kỳ; xóa dữ liệu Safari có thể làm mất dữ liệu cửa hàng.</div></div>
+</section>
+<section id="products" class="page">
+<div class="row"><h2>Sản phẩm</h2><button onclick="openProduct()">＋ Thêm</button></div>
+<input id="productSearch" placeholder="Tìm tên hoặc mã sản phẩm..." oninput="renderProducts()">
+<div id="productList"></div>
+</section>
+<section id="sell" class="page">
+<h2>Tạo đơn bán hàng</h2>
+<div class="card"><label>Chọn sản phẩm</label><select id="sellProduct"></select><div class="two"><div><label>Size</label><select id="sellSize"></select></div><div><label>Màu</label><select id="sellColor"></select></div></div><div class="two"><div><label>Số lượng</label><input id="sellQty" type="number" min="1" value="1"></div><div><label>Giảm giá (đ)</label><input id="discount" type="number" min="0" value="0"></div></div><button class="secondary" onclick="addCart()">Thêm vào đơn</button></div>
+<div class="card"><h3>Giỏ hàng</h3><div id="cartList" class="muted">Chưa có sản phẩm</div><hr><div class="row"><span>Tạm tính</span><b id="subtotal">0đ</b></div><div class="row"><span>Giảm giá</span><b id="discountText">0đ</b></div><div class="row"><span class="total">Tổng thanh toán</span><span class="total" id="grandTotal">0đ</span></div><label>Khách hàng (không bắt buộc)</label><input id="customer" placeholder="Tên hoặc số điện thoại"><label>Ghi chú</label><input id="saleNote" placeholder="Ghi chú đơn hàng"><button class="gold" style="width:100%" onclick="checkout()">Hoàn tất đơn hàng</button></div>
+</section>
+<section id="orders" class="page"><h2>Đơn hàng</h2><div id="orderList"></div></section>
+<section id="settings" class="page"><h2>Cài đặt & sao lưu</h2>
+<div class="card"><h3>Thông tin cửa hàng</h3><label>Tên cửa hàng</label><input id="shopName" value="DƯƠNG ANH FASHION"><button onclick="saveShop()">Lưu tên cửa hàng</button></div>
+<div class="card"><h3>Sao lưu dữ liệu</h3><p class="muted">Tải file JSON để lưu an toàn hoặc khôi phục trên trình duyệt khác.</p><div class="actions"><button onclick="backup()">Xuất sao lưu</button><button class="secondary" onclick="document.getElementById('restoreFile').click()">Nhập sao lưu</button><input id="restoreFile" type="file" accept=".json,application/json" style="display:none" onchange="restore(event)"></div></div>
+<div class="card"><h3>Hướng dẫn cài lên iPhone</h3><ol class="muted"><li>Mở đường dẫn website đã triển khai bằng Safari.</li><li>Nhấn nút Chia sẻ.</li><li>Chọn “Thêm vào màn hình chính”.</li><li>Mở biểu tượng DƯƠNG ANH FASHION để sử dụng.</li></ol><p class="muted">Gói này cần được đưa lên hosting HTTPS để cài như ứng dụng PWA. Bản chạy trực tiếp vẫn dùng được trong trình duyệt.</p></div>
+</section>
+</main>
+<nav class="nav">
+<button class="active" data-page="home" onclick="show('home',this)"><b>⌂</b>Tổng quan</button>
+<button data-page="products" onclick="show('products',this)"><b>▣</b>Sản phẩm</button>
+<button data-page="sell" onclick="show('sell',this)"><b>＋</b>Bán hàng</button>
+<button data-page="orders" onclick="show('orders',this)"><b>▤</b>Đơn hàng</button>
+<button data-page="settings" onclick="show('settings',this)"><b>⚙</b>Cài đặt</button>
+</nav><div id="toast"></div>
+<script>
+const KEY='duong_anh_fashion_v1';
+let db=JSON.parse(localStorage.getItem(KEY)||'{"products":[],"orders":[],"shop":"DƯƠNG ANH FASHION"}'),cart=[];
+const money=n=>(Number(n)||0).toLocaleString('vi-VN')+'đ';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function toast(t){let x=document.getElementById('toast');x.textContent=t;x.style.display='block';setTimeout(()=>x.style.display='none',1800)}
+function show(id,el){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));renderAll()}
+function openProduct(id){let p=db.products.find(x=>x.id===id);let name=prompt('Tên sản phẩm:',p?.name||'');if(name===null)return;if(!name.trim())return alert('Vui lòng nhập tên sản phẩm');let sku=prompt('Mã sản phẩm:',p?.sku||('SP'+Date.now().toString().slice(-6)));if(sku===null)return;let cost=prompt('Giá nhập (đ):',p?.cost||0);if(cost===null)return;let price=prompt('Giá bán (đ):',p?.price||0);if(price===null)return;let stock=prompt('Số lượng tồn tổng:',p?.stock||0);if(stock===null)return;let sizes=prompt('Các size, cách nhau dấu phẩy:',p?.sizes?.join(',')||'S,M,L,XL');if(sizes===null)return;let colors=prompt('Các màu, cách nhau dấu phẩy:',p?.colors?.join(',')||'Đen,Trắng');if(colors===null)return;
+let obj={id:p?.id||String(Date.now()),name:name.trim(),sku:sku.trim(),cost:+cost||0,price:+price||0,stock:+stock||0,sizes:sizes.split(',').map(s=>s.trim()).filter(Boolean),colors:colors.split(',').map(s=>s.trim()).filter(Boolean)};if(p)db.products[db.products.findIndex(x=>x.id===id)]=obj;else db.products.push(obj);save();toast('Đã lưu sản phẩm')}
+function delProduct(id){if(confirm('Xóa sản phẩm này?')){db.products=db.products.filter(p=>p.id!==id);save()}}
+function renderProducts(){let q=(document.getElementById('productSearch')?.value||'').toLowerCase();let a=db.products.filter(p=>(p.name+p.sku).toLowerCase().includes(q));document.getElementById('productList').innerHTML=a.length?a.map(p=>`<div class="card"><div class="product"><div class="thumb">👕</div><div style="flex:1"><div class="pname">${esc(p.name)}</div><div class="muted">${esc(p.sku)} · Size ${esc((p.sizes||[]).join('/'))} · ${esc((p.colors||[]).join('/'))}</div><div class="price">${money(p.price)} <span class="pill">Tồn ${p.stock}</span></div></div></div><hr><div class="row"><span class="muted">Giá nhập ${money(p.cost)}</span><div class="actions"><button class="secondary" onclick="openProduct('${p.id}')">Sửa</button><button class="danger" onclick="delProduct('${p.id}')">Xóa</button></div></div></div>`).join(''):'<div class="empty">Chưa có sản phẩm. Nhấn “Thêm” để tạo sản phẩm đầu tiên.</div>'}
+function updateSellOptions(){let s=document.getElementById('sellProduct');let old=s.value;s.innerHTML=db.products.map(p=>`<option value="${p.id}">${esc(p.name)} · ${money(p.price)} (tồn ${p.stock})</option>`).join('');if(old)s.value=old;let p=db.products.find(x=>x.id===s.value);document.getElementById('sellSize').innerHTML=(p?.sizes||['Không phân loại']).map(x=>`<option>${esc(x)}</option>`).join('');document.getElementById('sellColor').innerHTML=(p?.colors||['Không phân loại']).map(x=>`<option>${esc(x)}</option>`).join('')}
+document.getElementById('sellProduct').addEventListener('change',updateSellOptions);
+function addCart(){let p=db.products.find(x=>x.id===document.getElementById('sellProduct').value);let q=+document.getElementById('sellQty').value;if(!p)return alert('Chưa có sản phẩm');if(q<1||q>p.stock)return alert('Số lượng không hợp lệ hoặc vượt tồn kho');let size=document.getElementById('sellSize').value,color=document.getElementById('sellColor').value;let found=cart.find(x=>x.id===p.id&&x.size===size&&x.color===color);if(found){if(found.qty+q>p.stock)return alert('Vượt tồn kho');found.qty+=q}else cart.push({id:p.id,name:p.name,price:p.price,cost:p.cost,size,color,qty:q});renderCart()}
+function renderCart(){let el=document.getElementById('cartList');el.innerHTML=cart.length?cart.map((x,i)=>`<div class="row" style="margin:8px 0"><div><b>${esc(x.name)}</b><div class="muted">${esc(x.size)} / ${esc(x.color)} · ${x.qty} × ${money(x.price)}</div></div><div><b>${money(x.qty*x.price)}</b> <button class="danger" onclick="cart.splice(${i},1);renderCart()">×</button></div></div>`).join(''):'Chưa có sản phẩm';let sub=cart.reduce((s,x)=>s+x.qty*x.price,0),d=+document.getElementById('discount').value||0;document.getElementById('subtotal').textContent=money(sub);document.getElementById('discountText').textContent=money(d);document.getElementById('grandTotal').textContent=money(Math.max(0,sub-d))}
+document.getElementById('discount').addEventListener('input',renderCart);
+function checkout(){if(!cart.length)return alert('Giỏ hàng đang trống');let sub=cart.reduce((s,x)=>s+x.qty*x.price,0),discount=+document.getElementById('discount').value||0;if(discount>sub)return alert('Giảm giá không được lớn hơn tiền hàng');for(let x of cart){let p=db.products.find(p=>p.id===x.id);if(!p||p.stock<x.qty)return alert('Tồn kho đã thay đổi, vui lòng kiểm tra lại')}cart.forEach(x=>db.products.find(p=>p.id===x.id).stock-=x.qty);db.orders.unshift({id:'DH'+Date.now(),date:new Date().toISOString(),items:cart.map(x=>({...x})),subtotal:sub,discount,total:sub-discount,customer:document.getElementById('customer').value,note:document.getElementById('saleNote').value});cart=[];document.getElementById('discount').value=0;document.getElementById('customer').value='';document.getElementById('saleNote').value='';save();renderCart();toast('Đã tạo đơn hàng')}
+function renderOrders(){document.getElementById('orderList').innerHTML=db.orders.length?db.orders.map(o=>`<div class="card"><div class="row"><b>${o.id}</b><span class="pill">${new Date(o.date).toLocaleString('vi-VN')}</span></div><div class="muted">${esc(o.customer||'Khách lẻ')} · ${o.items.reduce((s,x)=>s+x.qty,0)} sản phẩm</div><hr><div class="row"><b>Tổng thanh toán</b><span class="price">${money(o.total)}</span></div><details><summary class="muted">Xem chi tiết đơn</summary>${o.items.map(x=>`<p class="muted">${esc(x.name)} — ${esc(x.size)}/${esc(x.color)} × ${x.qty}: ${money(x.qty*x.price)}</p>`).join('')}<p class="muted">Giảm giá: ${money(o.discount)}. ${esc(o.note||'')}</p><button class="secondary" onclick="printOrder('${o.id}')">In / chia sẻ hóa đơn</button></details></div>`).join(''):'<div class="empty">Chưa có đơn hàng nào.</div>'}
+function printOrder(id){let o=db.orders.find(x=>x.id===id);let w=window.open('','_blank');if(!w)return alert('Safari đang chặn cửa sổ. Hãy cho phép mở cửa sổ bật lên.');w.document.write(`<html><meta charset="utf-8"><title>${o.id}</title><body style="font:16px Arial;padding:20px"><h2>${esc(db.shop)}</h2><h3>HÓA ĐƠN BÁN HÀNG</h3><p>${o.id}<br>${new Date(o.date).toLocaleString('vi-VN')}<br>Khách: ${esc(o.customer||'Khách lẻ')}</p><hr>${o.items.map(x=>`<p>${esc(x.name)} (${esc(x.size)}, ${esc(x.color)}) × ${x.qty}: ${money(x.qty*x.price)}</p>`).join('')}<hr><h3>Tổng cộng: ${money(o.total)}</h3><p>Cảm ơn quý khách!</p><script>window.print()<\/script></body></html>`);w.document.close()}
+function renderHome(){let today=new Date().toLocaleDateString('vi-VN');let arr=db.orders.filter(o=>new Date(o.date).toLocaleDateString('vi-VN')===today);document.getElementById('todayRevenue').textContent=money(arr.reduce((s,o)=>s+o.total,0));document.getElementById('todayOrders').textContent=arr.length;document.getElementById('productCount').textContent=db.products.length;document.getElementById('stockCount').textContent=db.products.reduce((s,p)=>s+p.stock,0);document.getElementById('recentOrders').innerHTML=db.orders.slice(0,4).map(o=>`<div class="row" style="margin:9px 0"><span>${o.id}<div class="muted">${new Date(o.date).toLocaleDateString('vi-VN')}</div></span><b>${money(o.total)}</b></div>`).join('')||'<div class="muted">Chưa có giao dịch.</div>'}
+function saveShop(){db.shop=document.getElementById('shopName').value||'DƯƠNG ANH FASHION';save();toast('Đã lưu')}
+function backup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='duong_anh_fashion_backup.json';a.click();URL.revokeObjectURL(a.href)}
+function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.products)||!Array.isArray(x.orders))throw 0;if(confirm('Khôi phục sẽ thay thế dữ liệu hiện tại. Tiếp tục?')){db=x;save();toast('Đã khôi phục')}}catch(_){alert('File sao lưu không hợp lệ')}e.target.value=''};r.readAsText(f)}
+function renderAll(){renderProducts();updateSellOptions();renderOrders();renderHome();document.getElementById('shopName').value=db.shop||'DƯƠNG ANH FASHION'}
+renderAll();renderCart();
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>

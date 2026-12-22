@@ -1,0 +1,10 @@
+{
+  "name": "DƯƠNG ANH FASHION - Quản lý bán hàng",
+  "short_name": "DA FASHION",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f5f8",
+  "theme_color": "#171923",
+  "lang": "vi",
+  "icons": []
+}
